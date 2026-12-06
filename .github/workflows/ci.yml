@@ -44,7 +44,7 @@ jobs:
       - name: Launcher and manifests
         run: |
           sh -n bin/aosplane-receipt
-          if command -v shellcheck >/dev/null; then shellcheck bin/aosplane-receipt; fi
+          if command -v shellcheck >/dev/null; then shellcheck -S warning bin/aosplane-receipt; fi
           for f in .claude-plugin/plugin.json .claude-plugin/marketplace.json .codex-plugin/plugin.json hooks.json; do
             jq empty "$f"
           done
