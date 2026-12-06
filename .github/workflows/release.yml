@@ -1,0 +1,84 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write # create the release
+  id-token: write # sign the provenance attestations
+  attestations: write # store them
+
+jobs:
+  release:
+    runs-on: depot-ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@v6.4.0
+        with:
+          go-version-file: go.mod
+
+      - name: Check the tag matches VERSION
+        run: |
+          version=$(tr -d ' \r\n' < VERSION)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match VERSION ($version)"
+            exit 1
+          fi
+          for f in .claude-plugin/plugin.json .codex-plugin/plugin.json; do
+            if [ "$(jq -r .version "$f")" != "$version" ]; then
+              echo "::error file=$f::version is not $version from VERSION"
+              exit 1
+            fi
+          done
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: go test
+        run: go test ./...
+
+      # Archive names and layout must match what bin/aosplane-receipt
+      # downloads: aosplane-receipt_<version>_<os>_<arch>.tar.gz (.zip on
+      # Windows) with the binary at the archive root, plus checksums.txt.
+      - name: Build
+        run: |
+          mkdir dist
+          for os in darwin linux windows; do
+            for arch in amd64 arm64; do
+              name=aosplane-receipt_${VERSION}_${os}_${arch}
+              exe=
+              if [ "$os" = windows ]; then exe=.exe; fi
+              mkdir "dist/$name"
+              CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath \
+                -ldflags "-s -w -X main.version=$VERSION" \
+                -o "dist/$name/aosplane-receipt$exe" ./cmd/aosplane-receipt
+              cp LICENSE README.md "dist/$name/"
+              if [ "$os" = windows ]; then
+                (cd "dist/$name" && zip -q "../$name.zip" "aosplane-receipt$exe" LICENSE README.md)
+              else
+                tar -czf "dist/$name.tar.gz" -C "dist/$name" "aosplane-receipt$exe" LICENSE README.md
+              fi
+              rm -r "dist/$name"
+            done
+          done
+          (cd dist && sha256sum -- *.tar.gz *.zip > checksums.txt)
+          ls -l dist
+          cat dist/checksums.txt
+
+      # Before Publish: an archive without its attestation would be refused
+      # by every install that has gh (gh attestation verify in the launcher).
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v4.2.2
+        with:
+          subject-checksums: dist/checksums.txt
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --verify-tag \
+            --title "AOSplane PR Receipt $GITHUB_REF_NAME" \
+            --generate-notes

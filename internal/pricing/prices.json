@@ -1,0 +1,447 @@
+{
+  "as_of": "2026-12-06",
+  "source": "USD per million tokens. Each model names its source in sources.",
+  "sources": {
+    "anthropic": {
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "as_of": "2026-11-03"
+    },
+    "litellm": {
+      "url": "aosplane apps/cplane/internal/analytics/pricing/litellm_snapshot.json (litellm-2026-10-12-reviewed-v1, from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json)",
+      "as_of": "2026-10-12"
+    },
+    "openai": {
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "as_of": "2026-12-06"
+    }
+  },
+  "models": {
+    "claude-fable-5-2": {
+      "source": "anthropic",
+      "input": 8,
+      "output": 40,
+      "cache_read": 0.2,
+      "cache_write_5m": 10,
+      "cache_write_1h": 16,
+      "fast_multiplier": 2
+    },
+    "claude-mythos-5-2": {
+      "source": "anthropic",
+      "input": 8,
+      "output": 40,
+      "cache_read": 0.2,
+      "cache_write_5m": 10,
+      "cache_write_1h": 16,
+      "fast_multiplier": 2
+    },
+    "claude-fable-5-1": {
+      "source": "anthropic",
+      "input": 10,
+      "output": 50,
+      "cache_read": 0.25,
+      "cache_write_5m": 12.5,
+      "cache_write_1h": 20
+    },
+    "claude-mythos-5-1": {
+      "source": "anthropic",
+      "input": 10,
+      "output": 50,
+      "cache_read": 0.25,
+      "cache_write_5m": 12.5,
+      "cache_write_1h": 20
+    },
+    "claude-fable-5": {
+      "source": "anthropic",
+      "input": 10,
+      "output": 50,
+      "cache_read": 1.0,
+      "cache_write_5m": 12.5,
+      "cache_write_1h": 20
+    },
+    "claude-mythos-5": {
+      "source": "anthropic",
+      "input": 10,
+      "output": 50,
+      "cache_read": 1.0,
+      "cache_write_5m": 12.5,
+      "cache_write_1h": 20
+    },
+    "claude-opus-5-5": {
+      "source": "anthropic",
+      "input": 4,
+      "output": 20,
+      "cache_read": 0.2,
+      "cache_write_5m": 5,
+      "cache_write_1h": 8,
+      "fast_multiplier": 2
+    },
+    "claude-opus-5": {
+      "source": "anthropic",
+      "input": 5,
+      "output": 25,
+      "cache_read": 0.5,
+      "cache_write_5m": 6.25,
+      "cache_write_1h": 10,
+      "fast_multiplier": 2
+    },
+    "claude-opus-4-8": {
+      "source": "anthropic",
+      "input": 5,
+      "output": 25,
+      "cache_read": 0.5,
+      "cache_write_5m": 6.25,
+      "cache_write_1h": 10,
+      "fast_multiplier": 2
+    },
+    "claude-opus-4-7": {
+      "source": "anthropic",
+      "input": 5,
+      "output": 25,
+      "cache_read": 0.5,
+      "cache_write_5m": 6.25,
+      "cache_write_1h": 10
+    },
+    "claude-opus-4-6": {
+      "source": "anthropic",
+      "input": 5,
+      "output": 25,
+      "cache_read": 0.5,
+      "cache_write_5m": 6.25,
+      "cache_write_1h": 10
+    },
+    "claude-opus-4-5": {
+      "source": "anthropic",
+      "input": 5,
+      "output": 25,
+      "cache_read": 0.5,
+      "cache_write_5m": 6.25,
+      "cache_write_1h": 10
+    },
+    "claude-opus-4-1": {
+      "source": "anthropic",
+      "input": 15,
+      "output": 75,
+      "cache_read": 1.5,
+      "cache_write_5m": 18.75,
+      "cache_write_1h": 30
+    },
+    "claude-opus-4": {
+      "source": "anthropic",
+      "input": 15,
+      "output": 75,
+      "cache_read": 1.5,
+      "cache_write_5m": 18.75,
+      "cache_write_1h": 30
+    },
+    "claude-sonnet-5-5": {
+      "source": "anthropic",
+      "input": 2,
+      "output": 10,
+      "cache_read": 0.1,
+      "cache_write_5m": 2.5,
+      "cache_write_1h": 4
+    },
+    "claude-sonnet-5": {
+      "source": "anthropic",
+      "input": 2,
+      "output": 10,
+      "cache_read": 0.2,
+      "cache_write_5m": 2.5,
+      "cache_write_1h": 4
+    },
+    "claude-sonnet-4-6": {
+      "source": "anthropic",
+      "input": 3,
+      "output": 15,
+      "cache_read": 0.3,
+      "cache_write_5m": 3.75,
+      "cache_write_1h": 6
+    },
+    "claude-sonnet-4-5": {
+      "source": "anthropic",
+      "input": 3,
+      "output": 15,
+      "cache_read": 0.3,
+      "cache_write_5m": 3.75,
+      "cache_write_1h": 6
+    },
+    "claude-sonnet-4": {
+      "source": "anthropic",
+      "input": 3,
+      "output": 15,
+      "cache_read": 0.3,
+      "cache_write_5m": 3.75,
+      "cache_write_1h": 6
+    },
+    "claude-haiku-5-5": {
+      "source": "anthropic",
+      "input": 0.1,
+      "output": 0.5,
+      "cache_read": 0.01,
+      "cache_write_5m": 0.125,
+      "cache_write_1h": 0.2,
+      "long_context": {
+        "above_prompt_tokens": 100000,
+        "multiplier": 5
+      }
+    },
+    "claude-haiku-4-5": {
+      "source": "anthropic",
+      "input": 1,
+      "output": 5,
+      "cache_read": 0.1,
+      "cache_write_5m": 1.25,
+      "cache_write_1h": 2
+    },
+    "gpt-5": {
+      "source": "openai",
+      "input": 1.25,
+      "output": 10,
+      "cache_read": 0.125,
+      "cache_write_5m": 1.25,
+      "cache_write_1h": 1.25,
+      "fast_multiplier": 2
+    },
+    "gpt-5-codex": {
+      "source": "litellm",
+      "input": 1.25,
+      "output": 10.0,
+      "cache_read": 0.125,
+      "cache_write_5m": 1.25,
+      "cache_write_1h": 1.25
+    },
+    "gpt-5.1-codex": {
+      "source": "litellm",
+      "input": 1.25,
+      "output": 10.0,
+      "cache_read": 0.125,
+      "cache_write_5m": 1.25,
+      "cache_write_1h": 1.25
+    },
+    "gpt-5.1-codex-max": {
+      "source": "litellm",
+      "input": 1.25,
+      "output": 10.0,
+      "cache_read": 0.125,
+      "cache_write_5m": 1.25,
+      "cache_write_1h": 1.25
+    },
+    "gpt-5.1-codex-mini": {
+      "source": "litellm",
+      "input": 0.25,
+      "output": 2.0,
+      "cache_read": 0.025,
+      "cache_write_5m": 0.25,
+      "cache_write_1h": 0.25
+    },
+    "gpt-5.2-codex": {
+      "source": "litellm",
+      "input": 1.75,
+      "output": 14.0,
+      "cache_read": 0.175,
+      "cache_write_5m": 1.75,
+      "cache_write_1h": 1.75
+    },
+    "gpt-5.3-codex": {
+      "source": "openai",
+      "input": 1.75,
+      "output": 14,
+      "cache_read": 0.175,
+      "cache_write_5m": 1.75,
+      "cache_write_1h": 1.75,
+      "fast_multiplier": 2
+    },
+    "gpt-5.4": {
+      "source": "openai",
+      "input": 2.5,
+      "output": 15,
+      "cache_read": 0.25,
+      "cache_write_5m": 2.5,
+      "cache_write_1h": 2.5,
+      "fast_multiplier": 2
+    },
+    "gpt-5.4-mini": {
+      "source": "openai",
+      "input": 0.75,
+      "output": 4.5,
+      "cache_read": 0.075,
+      "cache_write_5m": 0.75,
+      "cache_write_1h": 0.75,
+      "fast_multiplier": 2
+    },
+    "gpt-5.4-nano": {
+      "source": "openai",
+      "input": 0.2,
+      "output": 1.25,
+      "cache_read": 0.02,
+      "cache_write_5m": 0.2,
+      "cache_write_1h": 0.2
+    },
+    "gpt-5.5": {
+      "source": "openai",
+      "input": 5,
+      "output": 30,
+      "cache_read": 0.5,
+      "cache_write_5m": 5,
+      "cache_write_1h": 5,
+      "fast_multiplier": 2.5
+    },
+    "gpt-5.6-luna": {
+      "source": "openai",
+      "input": 0.2,
+      "output": 1.2,
+      "cache_read": 0.02,
+      "cache_write_5m": 0.2,
+      "cache_write_1h": 0.2,
+      "fast_multiplier": 2
+    },
+    "gpt-5.6-sol": {
+      "source": "openai",
+      "input": 5,
+      "output": 30,
+      "cache_read": 0.5,
+      "cache_write_5m": 5,
+      "cache_write_1h": 5,
+      "fast_multiplier": 2
+    },
+    "gpt-5.6-terra": {
+      "source": "openai",
+      "input": 2,
+      "output": 12,
+      "cache_read": 0.2,
+      "cache_write_5m": 2,
+      "cache_write_1h": 2,
+      "fast_multiplier": 2
+    },
+    "gpt-6.2-astra": {
+      "source": "openai",
+      "input": 8,
+      "output": 40,
+      "cache_read": 0.4,
+      "cache_write_5m": 8,
+      "cache_write_1h": 8,
+      "fast_multiplier": 2
+    },
+    "gpt-6.2-sol": {
+      "source": "openai",
+      "input": 2,
+      "output": 10,
+      "cache_read": 0.1,
+      "cache_write_5m": 2,
+      "cache_write_1h": 2,
+      "fast_multiplier": 2
+    },
+    "gpt-6-astra": {
+      "source": "openai",
+      "input": 10,
+      "output": 50,
+      "cache_read": 1.0,
+      "cache_write_5m": 10,
+      "cache_write_1h": 10,
+      "fast_multiplier": 2
+    },
+    "gpt-6.1-sol": {
+      "source": "openai",
+      "input": 2,
+      "output": 10,
+      "cache_read": 0.1,
+      "cache_write_5m": 2,
+      "cache_write_1h": 2,
+      "fast_multiplier": 2
+    },
+    "gpt-6.1-terra": {
+      "source": "openai",
+      "input": 1,
+      "output": 5,
+      "cache_read": 0.05,
+      "cache_write_5m": 1,
+      "cache_write_1h": 1,
+      "fast_multiplier": 2
+    },
+    "gpt-6-luna": {
+      "source": "openai",
+      "input": 0.1,
+      "output": 0.5,
+      "cache_read": 0.01,
+      "cache_write_5m": 0.1,
+      "cache_write_1h": 0.1,
+      "fast_multiplier": 2
+    },
+    "gpt-6-sol": {
+      "source": "openai",
+      "input": 2,
+      "output": 10,
+      "cache_read": 0.2,
+      "cache_write_5m": 2,
+      "cache_write_1h": 2,
+      "fast_multiplier": 2
+    },
+    "gpt-5.2": {
+      "source": "openai",
+      "input": 1.75,
+      "output": 14,
+      "cache_read": 0.175,
+      "cache_write_5m": 1.75,
+      "cache_write_1h": 1.75,
+      "fast_multiplier": 2
+    },
+    "gpt-5.1": {
+      "source": "openai",
+      "input": 1.25,
+      "output": 10,
+      "cache_read": 0.125,
+      "cache_write_5m": 1.25,
+      "cache_write_1h": 1.25,
+      "fast_multiplier": 2
+    },
+    "gpt-5-mini": {
+      "source": "openai",
+      "input": 0.25,
+      "output": 2,
+      "cache_read": 0.025,
+      "cache_write_5m": 0.25,
+      "cache_write_1h": 0.25,
+      "fast_multiplier": 1.8
+    },
+    "gpt-5-nano": {
+      "source": "openai",
+      "input": 0.05,
+      "output": 0.4,
+      "cache_read": 0.005,
+      "cache_write_5m": 0.05,
+      "cache_write_1h": 0.05
+    },
+    "gpt-5.5-pro": {
+      "source": "openai",
+      "input": 30,
+      "output": 180,
+      "cache_read": 30,
+      "cache_write_5m": 30,
+      "cache_write_1h": 30
+    },
+    "gpt-5.4-pro": {
+      "source": "openai",
+      "input": 30,
+      "output": 180,
+      "cache_read": 30,
+      "cache_write_5m": 30,
+      "cache_write_1h": 30
+    },
+    "gpt-5.2-pro": {
+      "source": "openai",
+      "input": 21,
+      "output": 168,
+      "cache_read": 21,
+      "cache_write_5m": 21,
+      "cache_write_1h": 21
+    },
+    "gpt-5-pro": {
+      "source": "openai",
+      "input": 15,
+      "output": 120,
+      "cache_read": 15,
+      "cache_write_5m": 15,
+      "cache_write_1h": 15
+    }
+  }
+}

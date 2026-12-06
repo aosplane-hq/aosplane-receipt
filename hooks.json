@@ -1,0 +1,16 @@
+{
+  "description": "AOSplane PR Receipt: update the pull request's cost comment after each turn.",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${PLUGIN_ROOT}/bin/aosplane-receipt\" hook codex",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

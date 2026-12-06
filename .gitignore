@@ -1,0 +1,6 @@
+/dist/
+/aosplane-receipt
+/aosplane-receipt.exe
+*.test
+*.out
+.DS_Store

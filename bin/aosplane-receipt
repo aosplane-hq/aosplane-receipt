@@ -1,0 +1,177 @@
+#!/bin/sh
+# AOSplane PR Receipt launcher. Finds the aosplane-receipt binary for this
+# plugin's VERSION, installs it on first use, and runs it with all arguments.
+# POSIX sh; also runs in Git Bash on Windows, which Claude Code uses for hooks.
+set -eu
+
+main() {
+	repo=aosplane-hq/aosplane-receipt
+
+	# Plugin root = the folder above this script, after following symlinks.
+	self=$0
+	while [ -h "$self" ]; do
+		link=$(readlink "$self")
+		case $link in
+		/*) self=$link ;;
+		*) self=${self%/*}/$link ;;
+		esac
+	done
+	case $self in
+	*/*) here=${self%/*} ;;
+	*) here=. ;;
+	esac
+	PLUGIN_ROOT=$(CDPATH='' cd -- "$here/.." && pwd)
+
+	mode=run
+	case ${1:-} in
+	hook) mode=hook ;;
+	__install) mode=install ;;
+	esac
+
+	die() {
+		echo "aosplane-receipt: $*" >&2
+		exit 1
+	}
+
+	# In hook mode the binary's status is ignored too.
+	run() {
+		if [ "$mode" = hook ]; then
+			"$@" || :
+			exit 0
+		fi
+		exec "$@"
+	}
+
+	if [ -n "${AOSPLANE_RECEIPT_BIN:-}" ] && [ "$mode" != install ]; then
+		run "$AOSPLANE_RECEIPT_BIN" "$@"
+	fi
+
+	[ -f "$PLUGIN_ROOT/VERSION" ] || die "missing $PLUGIN_ROOT/VERSION"
+	version=$(tr -d ' \r\n' <"$PLUGIN_ROOT/VERSION")
+
+	case $(uname -s) in
+	Darwin) os=darwin ;;
+	Linux) os=linux ;;
+	MINGW* | MSYS* | CYGWIN* | Windows_NT) os=windows ;;
+	*) die "unsupported OS $(uname -s)" ;;
+	esac
+	case $(uname -m) in
+	x86_64 | amd64) arch=amd64 ;;
+	arm64 | aarch64) arch=arm64 ;;
+	*) die "unsupported CPU $(uname -m)" ;;
+	esac
+	exe=
+	[ "$os" = windows ] && exe=.exe
+
+	cache=${XDG_CACHE_HOME:-${HOME:+$HOME/.cache}}
+	[ -n "$cache" ] || die "set HOME or XDG_CACHE_HOME"
+	cache=$cache/aosplane-receipt
+	dir=$cache/$version
+	bin=$dir/aosplane-receipt$exe
+	lock=$cache/install-$version.lock
+
+	if [ -x "$bin" ]; then
+		[ "$mode" = install ] && exit 0
+		run "$bin" "$@"
+	fi
+
+	tmp=
+	cleanup() {
+		[ -z "$tmp" ] || rm -rf "$tmp"
+		[ "$mode" != install ] || rmdir "$lock" 2>/dev/null || :
+	}
+	trap cleanup EXIT
+
+	sha256() {
+		if command -v sha256sum >/dev/null 2>&1; then
+			sha256sum "$1" | awk '{print $1}'
+		else
+			shasum -a 256 "$1" | awk '{print $1}'
+		fi
+	}
+
+	# Build from source when Go is here (a checkout, or a plugin copy with
+	# go.mod); otherwise, or when the build fails, download the release
+	# archive, check it against checksums.txt and, when gh is here, check its
+	# build provenance before unpacking.
+	install() {
+		mkdir -p "$dir"
+		tmp=$(mktemp -d "$dir/.install.XXXXXX")
+		out=$tmp/aosplane-receipt$exe
+
+		if command -v go >/dev/null 2>&1 && [ -f "$PLUGIN_ROOT/go.mod" ] &&
+			(cd "$PLUGIN_ROOT" && go build -trimpath -ldflags "-X main.version=$version" -o "$out" ./cmd/aosplane-receipt) >&2; then
+			:
+		else
+			command -v curl >/dev/null 2>&1 || die "curl is needed to download the binary"
+			name=aosplane-receipt_${version}_${os}_${arch}
+			ext=tar.gz
+			[ "$os" = windows ] && ext=zip
+			url=https://github.com/$repo/releases/download/v$version
+			curl -fsSL -o "$tmp/$name.$ext" "$url/$name.$ext" || die "download failed: $url/$name.$ext"
+			curl -fsSL -o "$tmp/checksums.txt" "$url/checksums.txt" || die "download failed: $url/checksums.txt"
+			want=$(tr -d '\r' <"$tmp/checksums.txt" | awk -v f="$name.$ext" '$2 == f || $2 == "*" f {print $1}')
+			got=$(sha256 "$tmp/$name.$ext")
+			[ -n "$want" ] && [ "$want" = "$got" ] || die "checksum mismatch for $name.$ext"
+			# The release workflow attests each archive. gh is required to
+			# post anyway; without it, or on a gh older than its attestation
+			# command (2.49), the checksum is the only check.
+			if command -v gh >/dev/null 2>&1 && gh attestation verify --help >/dev/null 2>&1; then
+				gh attestation verify "$tmp/$name.$ext" --repo "$repo" >&2 ||
+					die "build provenance check failed for $name.$ext"
+			fi
+			mkdir "$tmp/x"
+			if [ "$ext" = tar.gz ]; then
+				tar -xzf "$tmp/$name.$ext" -C "$tmp/x"
+			elif command -v unzip >/dev/null 2>&1; then
+				unzip -qo "$tmp/$name.$ext" -d "$tmp/x"
+			else
+				tar -xf "$tmp/$name.$ext" -C "$tmp/x"
+			fi
+			[ -f "$tmp/x/aosplane-receipt$exe" ] || die "archive has no aosplane-receipt$exe"
+			mv -f "$tmp/x/aosplane-receipt$exe" "$out"
+		fi
+		chmod +x "$out"
+		mv -f "$out" "$bin" # a rename in one folder: nobody runs a half-written file
+		rm -rf "$tmp"
+		tmp=
+	}
+
+	case $mode in
+	install) install ;;
+	hook)
+		# First use inside an agent turn: install in the background and
+		# return at once. The lock folder stops parallel hooks from starting
+		# more installs; the installer removes it, and a lock older than 10
+		# minutes is stale.
+		mkdir -p "$cache"
+		find "$lock" -prune -mmin +10 -exec rmdir {} \; 2>/dev/null || :
+		mkdir "$lock" 2>/dev/null || exit 0
+		nohup sh "$self" __install </dev/null >>"$cache/install.log" 2>&1 &
+		;;
+	*)
+		install
+		exec "$bin" "$@"
+		;;
+	esac
+	exit 0
+}
+
+# A hook must stay silent and exit 0 whatever fails: exit 2 would make the
+# agent continue with our stderr as its prompt, and Codex parses a Stop hook's
+# stdout as JSON. So hook mode runs everything in a subshell with its output
+# dropped; stdin stays, since the binary reads the hook's JSON from it. The
+# parent turns errexit off rather than test the subshell's status with `|| :`,
+# because a tested subshell runs with errexit off inside it too.
+if [ "${1:-}" = hook ]; then
+	case ${AOSPLANE_RECEIPT:-} in
+	off | OFF | 0 | false | FALSE) exit 0 ;;
+	esac
+	set +e
+	(
+		set -e
+		main "$@"
+	) >/dev/null 2>&1
+	exit 0
+fi
+main "$@"

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "aosplane",
+  "description": "AOSplane plugins for Claude Code.",
+  "owner": {
+    "name": "AOSplane",
+    "url": "https://aosplane.io"
+  },
+  "plugins": [
+    {
+      "name": "aosplane-pr-receipt",
+      "description": "Keeps one comment on your pull request with the agent's estimated API cost, tokens and work.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

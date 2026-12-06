@@ -1,0 +1,12 @@
+{
+  "name": "aosplane",
+  "interface": { "displayName": "AOSplane" },
+  "plugins": [
+    {
+      "name": "aosplane-pr-receipt",
+      "source": "./",
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

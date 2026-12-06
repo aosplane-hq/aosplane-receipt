@@ -1,0 +1,54 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: depot-ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@v6.4.0
+        with:
+          go-version-file: go.mod
+
+      - name: gofmt
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "::error::gofmt needed:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: go vet
+        run: |
+          go vet ./...
+          # The Windows-only files compile only for Windows.
+          GOOS=windows go vet ./...
+
+      - name: go test
+        run: go test ./...
+
+      - name: Launcher and manifests
+        run: |
+          sh -n bin/aosplane-receipt
+          if command -v shellcheck >/dev/null; then shellcheck bin/aosplane-receipt; fi
+          for f in .claude-plugin/plugin.json .claude-plugin/marketplace.json .codex-plugin/plugin.json hooks.json; do
+            jq empty "$f"
+          done
+          version=$(tr -d ' \r\n' < VERSION)
+          for f in .claude-plugin/plugin.json .codex-plugin/plugin.json; do
+            if [ "$(jq -r .version "$f")" != "$version" ]; then
+              echo "::error file=$f::version is not $version from VERSION"
+              exit 1
+            fi
+          done

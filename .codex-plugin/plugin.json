@@ -1,0 +1,29 @@
+{
+  "name": "aosplane-pr-receipt",
+  "version": "0.1.0",
+  "description": "Posts one comment on your branch's pull request with the estimated API cost, tokens and what the agent did, read from local Claude Code and Codex session logs, and keeps it up to date.",
+  "author": {
+    "name": "AOSplane",
+    "url": "https://aosplane.io"
+  },
+  "homepage": "https://aosplane.io",
+  "repository": "https://github.com/aosplane-hq/aosplane-receipt",
+  "license": "MIT",
+  "keywords": ["pull-request", "cost", "tokens", "github", "receipt", "claude-code"],
+  "skills": "./skills/",
+  "hooks": "./hooks.json",
+  "interface": {
+    "displayName": "AOSplane PR Receipt",
+    "shortDescription": "Put the agent's cost and work on your pull request",
+    "longDescription": "After each turn, AOSplane PR Receipt reads your local Codex and Claude Code session logs and keeps one comment on the branch's GitHub pull request up to date: estimated API cost at list prices, tokens, models, and what the agent did. It posts through your own gh login, redacts secrets, and sends no telemetry. Set AOSPLANE_RECEIPT=off to pause it.",
+    "developerName": "AOSplane",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "websiteURL": "https://aosplane.io",
+    "defaultPrompt": [
+      "Post the PR receipt for this branch",
+      "How much did this PR cost so far?",
+      "Preview the cost comment without posting it"
+    ]
+  }
+}

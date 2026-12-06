@@ -1,0 +1,2 @@
+{"type":"started","agentId":"w01","key":"k1","label":"edit","phase":"build"}
+{"type":"result","agentId":"w01","key":"k1","sessionId":"aaaaaaaa-0000-4000-8000-000000000001","result":"done","toolsUsed":["MultiEdit"]}
