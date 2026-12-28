@@ -41,6 +41,9 @@ jobs:
       - name: go test
         run: go test ./...
 
+      - name: Licenses
+        run: sh scripts/licenses.sh ./cmd/aosplane-receipt "$RUNNER_TEMP/licenses"
+
       - name: Launcher and manifests
         run: |
           sh -n bin/aosplane-receipt
